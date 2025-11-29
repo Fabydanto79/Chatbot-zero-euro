@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chatbot Zero €</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:0;background:#f6f7fb}
+    .container{max-width:720px;margin:40px auto;padding:20px;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(20,20,50,0.08)}
+    .chat{height:400px;overflow:auto;padding:12px;border:1px solid #eef;border-radius:8px;background:#fafcff}
+    .msg{margin:8px 0;padding:10px;border-radius:10px;max-width:85%}
+    .user{background:#dfefff;margin-left:auto}
+    .bot{background:#eef3ff}
+    .input-row{display:flex;gap:8px;margin-top:12px}
+    input[type=text]{flex:1;padding:10px;border-radius:8px;border:1px solid #ddd}
+    button{padding:10px 14px;border-radius:8px;border:none;background:#2f6bfd;color:#fff;cursor:pointer}
+    small{color:#666}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Chatbot (0€) — Demo</h2>
+    <div id="chat" class="chat"></div>
+    <div class="input-row">
+      <input id="input" type="text" placeholder="Scrivi un messaggio..." />
+      <button id="send">Invia</button>
+    </div>
+    <p><small>Deploy rapido su GitHub Pages. Questo bot usa matching basico; puoi estenderlo facilmente.</small></p>
+  </div>
+
+<script>
+const intents = {
+  "intents":[
+    {"tag":"saluto","patterns":["ciao","salve","buongiorno","hey"],"responses":["Ciao! Come posso aiutarti oggi?","Salve — dimmi pure."]},
+    {"tag":"orari","patterns":["a che ora aprite","orari","quando siete aperti","che orari avete"],"responses":["Siamo aperti dalle 9:00 alle 18:00 dal lunedì al venerdì."]},
+    {"tag":"contatti","patterns":["numero","telefono","contatto","email"],"responses":["Puoi contattarci al numero 0123-456789 o via email info@example.com."]},
+    {"tag":"fallback","patterns":[],"responses":["Mi spiace, non capisco. Puoi riformulare?"]}
+  ]
+};
+
+function normalize(s){
+  return s.toLowerCase().replace(/[^\w\sàèéìòù]/g,'').trim();
+}
+
+function findResponse(message){
+  const m = normalize(message);
+  // ricerca semplice: pattern "include"
+  for(const intent of intents.intents){
+    for(const p of intent.patterns){
+      if(m.includes(p)) {
+        const r = intent.responses[Math.floor(Math.random()*intent.responses.length)];
+        return r;
+      }
+    }
+  }
+  // fallback
+  const fallback = intents.intents.find(i=>i.tag==='fallback');
+  return fallback.responses[Math.floor(Math.random()*fallback.responses.length)];
+}
+
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('input');
+document.getElementById('send').addEventListener('click', sendMsg);
+inputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendMsg(); });
+
+function appendMessage(text, who){
+  const d = document.createElement('div');
+  d.className = 'msg ' + (who==='user' ? 'user' : 'bot');
+  d.textContent = text;
+  chatEl.appendChild(d);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function sendMsg(){
+  const txt = inputEl.value.trim();
+  if(!txt) return;
+  appendMessage(txt, 'user');
+  inputEl.value = '';
+  // simuliamo un delay per realismo
+  setTimeout(()=> {
+    const resp = findResponse(txt);
+    appendMessage(resp, 'bot');
+  }, 300 + Math.random()*400);
+}
+
+// messaggio di benvenuto
+appendMessage("Ciao! Sono il tuo assistente. Chiedimi qualcosa.", 'bot');
+</script>
+</body>
+</html>
